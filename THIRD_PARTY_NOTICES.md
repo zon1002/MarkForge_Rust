@@ -12,13 +12,13 @@ MarkForge 隨附或編譯進以下第三方元件，各元件的著作權屬於�
 
 ## 圖示
 
-工具列、彈出選單與原生選單的彩色圖示（`crates/core/icons/*.svg`）為 MarkForge 自行繪製，隨本專案以相同條款發布，未使用第三方圖示集。
+工具列、彈出選單與原生選單的彩色圖示（`crates/core/icons/*.svg`）、Atlas 的程式圖示與介面線條圖示為 MarkForge 自行繪製，隨本專案以相同條款發布，未使用第三方圖示集。
 
 ## 建置工具（不會編譯進執行檔）
 
 | crate | 授權 | 用途 |
 |-------|------|------|
-| resvg | Apache-2.0 OR MIT | Editor 建置時把 SVG 圖示轉成各 DPI 尺寸的選單 PNG |
+| resvg | Apache-2.0 OR MIT | Editor 建置時把 SVG 圖示轉成各 DPI 尺寸的選單 PNG；Atlas 建置時產生多尺寸 .ico |
 
 ## Rust crate（編譯進執行檔）
 
@@ -38,6 +38,12 @@ MarkForge 隨附或編譯進以下第三方元件，各元件的著作權屬於�
 | image、png | MIT OR Apache-2.0 |
 | serde、serde_json、regex、base64、chrono、unicode-width | MIT OR Apache-2.0 |
 | raw-window-handle | MIT OR Apache-2.0 OR Zlib |
+| pdf-extract、lopdf、adobe-cmap-parser、type1-encoding-parser（Atlas 的 PDF 文字抽取） | MIT |
+| cff-parser、postscript、euclid | MIT OR Apache-2.0 |
+| zip、quick-xml（Atlas 的 Word 解析） | MIT |
+| aho-corasick、memchr、walkdir | Unlicense OR MIT |
+| unicode-normalization | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| postcard | MIT OR Apache-2.0 |
 
 完整的相依清單（含間接相依）可用 `cargo tree` 檢視；各 crate 的授權全文隨其原始碼發布於 <https://crates.io/>。
 

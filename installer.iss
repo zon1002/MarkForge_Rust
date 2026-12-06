@@ -3,10 +3,13 @@
 
 #define AppName      "MarkForge Markdown 工具組"
 #define AppNameEn    "MarkForge"
-#define AppVersion   "2.0.0"
+#define AppVersion   "2.1.0"
 #define AppPublisher "Fu Project"
 #define EditorExe    "MarkForgeEditor.exe"
 #define ViewerExe    "MarkForgeViewer.exe"
+#define AtlasExe     "MarkForgeAtlas.exe"
+; Atlas 的原始碼不在公開 repo；publish.ps1 有建置它（crates\atlas 存在）時才打包
+#define HaveAtlas    FileExists(AddBackslash(SourcePath) + "publish\" + AtlasExe)
 #define PreviewClsid "{{57C7730F-A427-425D-92B1-CE2797C1C9CA}"
 #define PreviewName  "MarkForge Markdown Preview Handler"
 ; v1.7.0（C# 版）預覽處理常式的 CLSID，升級時移除
@@ -117,16 +120,17 @@ begin
   RegDeleteKeyIncludingSubkeys({#UninstRoot}, Key);
 end;
 
-// 安裝前：要求關閉執行中的 Editor／Viewer（避免遺失未存檔的內容），結束預覽程序
+// 安裝前：要求關閉執行中的 Editor／Viewer／Atlas（避免遺失未存檔的內容、執行檔被鎖住），結束預覽程序
 // （prevhost.exe 可能載著舊版處理常式 DLL；檔案總管下次預覽時會自動重新啟動），然後移除舊版。
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ResultCode: Integer;
 begin
   if IsProcessRunning('MarkForgeEditor.exe') or IsProcessRunning('MarkForge.Editor.exe') or
-     IsProcessRunning('MarkForgeViewer.exe') or IsProcessRunning('MarkForge.Viewer.exe') then
+     IsProcessRunning('MarkForgeViewer.exe') or IsProcessRunning('MarkForge.Viewer.exe') or
+     IsProcessRunning('{#AtlasExe}') then
   begin
-    Result := 'MarkForge Editor 或 Viewer 正在執行。請先儲存並關閉它們，再按「上一步」後重新「安裝」。';
+    Result := 'MarkForge Editor、Viewer 或 Atlas 正在執行。請先儲存並關閉它們，再按「上一步」後重新「安裝」。';
     exit;
   end;
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM MarkForgePreviewHost.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
@@ -181,9 +185,12 @@ Type: filesandordirs; Name: "{app}\Viewer"
 Type: filesandordirs; Name: "{app}\PreviewHandler"
 
 [Files]
-; 四個檔案放在同一個資料夾：預覽處理常式 DLL 會在自己旁邊找 MarkForgePreviewHost.exe
+; 所有檔案放在同一個資料夾：預覽處理常式 DLL 會在自己旁邊找 MarkForgePreviewHost.exe
 Source: "publish\MarkForgeEditor.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "publish\MarkForgeViewer.exe"; DestDir: "{app}"; Flags: ignoreversion
+#if HaveAtlas
+Source: "publish\{#AtlasExe}"; DestDir: "{app}"; Flags: ignoreversion
+#endif
 Source: "publish\MarkForgePreviewHost.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "publish\MarkForgePreview.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
@@ -196,6 +203,10 @@ Name: "{group}\MarkForge Viewer";   Filename: "{app}\{#ViewerExe}"
 Name: "{group}\解除安裝";           Filename: "{uninstallexe}"
 Name: "{commondesktop}\MarkForge Editor"; Filename: "{app}\{#EditorExe}"; Tasks: desktopicon
 Name: "{commondesktop}\MarkForge Viewer"; Filename: "{app}\{#ViewerExe}"; Tasks: desktopicon
+#if HaveAtlas
+Name: "{group}\MarkForge Atlas 知識圖鑑"; Filename: "{app}\{#AtlasExe}"
+Name: "{commondesktop}\MarkForge Atlas 知識圖鑑"; Filename: "{app}\{#AtlasExe}"; Tasks: desktopicon
+#endif
 
 [Registry]
 ; 檔案關聯：.md / .markdown 預設以 Viewer 開啟，右鍵另有「以 MarkForge Editor 開啟」
@@ -233,6 +244,9 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM prevhost.exe"; Flags: runhid
 
 [Run]
 Filename: "{app}\{#EditorExe}"; Description: "立即啟動 MarkForge Editor"; Flags: nowait postinstall skipifsilent
+#if HaveAtlas
+Filename: "{app}\{#AtlasExe}"; Description: "立即啟動 MarkForge Atlas 知識圖鑑"; Flags: nowait postinstall skipifsilent unchecked
+#endif
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
